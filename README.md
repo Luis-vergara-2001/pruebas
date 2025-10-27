@@ -1,2 +1,2 @@
 # pruebas
-repositorio de la materia de pruebas y manten9miento de software
+Repositorio de la materia de pruebas y mantenimiento de software
