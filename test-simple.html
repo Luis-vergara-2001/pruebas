@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Test - Calculadora</title>
+</head>
+<body>
+  <h1>Test de Calculadora de Estadísticas</h1>
+  <button onclick="probar()">Probar Cálculo</button>
+  <div id="resultado"></div>
+
+  <script src="fuente.js"></script>
+  <script>
+    function probar() {
+      try {
+        console.log('Probando CalculadoraEstadisticas...');
+        console.log('Tipo:', typeof CalculadoraEstadisticas);
+        
+        const datos = [1, 2, 3, 4, 5];
+        const resultado = CalculadoraEstadisticas.calcularEstadisticas(datos);
+        
+        document.getElementById('resultado').innerHTML = `
+          <h2> ¡Funciona!</h2>
+          <pre>${JSON.stringify(resultado, null, 2)}</pre>
+        `;
+        console.log('Resultado:', resultado);
+      } catch (error) {
+        document.getElementById('resultado').innerHTML = `
+          <h2> Error:</h2>
+          <p style="color: red;">${error.message}</p>
+          <p>Tipo de CalculadoraEstadisticas: ${typeof CalculadoraEstadisticas}</p>
+        `;
+        console.error('Error completo:', error);
+      }
+    }
+    
+    // Probar automáticamente al cargar
+    window.onload = probar;
+  </script>
+</body>
+</html>

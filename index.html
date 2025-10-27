@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Estadísticas Descriptivas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+    .stat-card {
+      transition: all 0.3s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8 px-4">
+  <div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <header class="text-center mb-8 fade-in">
+      <h1 class="text-4xl font-bold text-indigo-900 mb-2"> Calculadora de Estadísticas</h1>
+      <p class="text-gray-600">Análisis estadístico descriptivo de conjuntos de datos</p>
+    </header>
+
+    <!-- Main Content -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Input Section -->
+      <div class="bg-white rounded-lg shadow-lg p-6 fade-in">
+        <h2 class="text-2xl font-semibold text-gray-800 mb-4"> Entrada de Datos</h2>
+        
+        <div class="mb-4">
+          <label for="numerosInput" class="block text-sm font-medium text-gray-700 mb-2">
+            Ingrese números separados por comas:
+          </label>
+          <textarea
+            id="numerosInput"
+            rows="4"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            placeholder="Ejemplo: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
+          >1, 2, 3, 4, 5, 6, 7, 8, 9, 10</textarea>
+        </div>
+
+        <button
+          id="calcularBtn"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105"
+        >
+           Calcular Estadísticas
+        </button>
+
+        <div class="mt-4">
+          <h3 class="text-sm font-semibold text-gray-700 mb-2">Ejemplos rápidos:</h3>
+          <div class="flex flex-wrap gap-2">
+            <button class="ejemplo-btn bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded text-sm" data-valores="10, 20, 30, 40, 50">Ejemplo 1</button>
+            <button class="ejemplo-btn bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded text-sm" data-valores="5, 15, 25, 35, 45, 55">Ejemplo 2</button>
+            <button class="ejemplo-btn bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded text-sm" data-valores="100, 200, 150, 175, 225">Ejemplo 3</button>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="mt-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg hidden">
+          <strong>Error:</strong> <span id="errorText"></span>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div class="bg-white rounded-lg shadow-lg p-6 fade-in">
+        <h2 class="text-2xl font-semibold text-gray-800 mb-4"> Resultados</h2>
+        
+        <div id="resultados" class="space-y-3">
+          <div class="text-center text-gray-400 py-8">
+            <svg class="mx-auto h-16 w-16 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            <p>Ingrese datos y presione "Calcular" para ver los resultados</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Visualization -->
+    <div id="visualizacion" class="mt-6 bg-white rounded-lg shadow-lg p-6 hidden fade-in">
+      <h2 class="text-2xl font-semibold text-gray-800 mb-4"> Visualización de Datos</h2>
+      <div id="datosOrdenados" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center mt-8 text-gray-600 text-sm">
+      <p>Proyecto de Refactorización de Código - Mantenimiento de Software</p>
+    </footer>
+  </div>
+
+  <script src="fuente.js?v=2.0"></script>
+  <script>
+    // Referencias a elementos del DOM
+    const numerosInput = document.getElementById('numerosInput');
+    const calcularBtn = document.getElementById('calcularBtn');
+    const resultadosDiv = document.getElementById('resultados');
+    const errorMessage = document.getElementById('errorMessage');
+    const errorText = document.getElementById('errorText');
+    const visualizacionDiv = document.getElementById('visualizacion');
+    const datosOrdenadosDiv = document.getElementById('datosOrdenados');
+    const ejemploBtns = document.querySelectorAll('.ejemplo-btn');
+
+    // Event listeners para ejemplos rápidos
+    ejemploBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        numerosInput.value = btn.dataset.valores;
+      });
+    });
+
+    // Función para mostrar error
+    function mostrarError(mensaje) {
+      errorText.textContent = mensaje;
+      errorMessage.classList.remove('hidden');
+      setTimeout(() => {
+        errorMessage.classList.add('hidden');
+      }, 5000);
+    }
+
+    // Función para crear tarjeta de estadística
+    function crearTarjetaEstadistica(titulo, valor, icono, color) {
+      return `
+        <div class="stat-card bg-gradient-to-br ${color} rounded-lg p-4 shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-600 font-medium">${titulo}</p>
+              <p class="text-2xl font-bold text-gray-800 mt-1">${valor}</p>
+            </div>
+            <div class="text-3xl">${icono}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Función para visualizar datos ordenados
+    function visualizarDatos(numeros) {
+      const ordenados = [...numeros].sort((a, b) => a - b);
+      const max = Math.max(...numeros);
+      
+      datosOrdenadosDiv.innerHTML = ordenados.map(num => {
+        const altura = (num / max) * 100;
+        return `
+          <div class="flex flex-col items-center">
+            <div class="bg-indigo-500 rounded-t" style="width: 40px; height: ${altura}px; min-height: 20px;"></div>
+            <span class="text-xs mt-1 text-gray-600">${num}</span>
+          </div>
+        `;
+      }).join('');
+      
+      visualizacionDiv.classList.remove('hidden');
+    }
+
+    // Función principal para calcular estadísticas
+    function calcularYMostrar() {
+      try {
+        // Parsear entrada
+        const texto = numerosInput.value.trim();
+        if (!texto) {
+          throw new Error('Por favor ingrese al menos un número');
+        }
+
+        const numeros = texto.split(',').map(n => {
+          const num = parseFloat(n.trim());
+          if (isNaN(num)) {
+            throw new Error(`"${n.trim()}" no es un número válido`);
+          }
+          return num;
+        });
+
+        // Calcular estadísticas usando la clase refactorizada
+        const estadisticas = CalculadoraEstadisticas.calcularEstadisticas(numeros);
+
+        // Mostrar resultados
+        resultadosDiv.innerHTML = `
+          <div class="grid grid-cols-2 gap-3">
+            ${crearTarjetaEstadistica('Cantidad', estadisticas.cantidad, '', 'from-blue-100 to-blue-200')}
+            ${crearTarjetaEstadistica('Media', estadisticas.media.toFixed(2), '', 'from-green-100 to-green-200')}
+            ${crearTarjetaEstadistica('Mediana', estadisticas.mediana.toFixed(2), '', 'from-purple-100 to-purple-200')}
+            ${crearTarjetaEstadistica('Desv. Est.', estadisticas.desviacionEstandar.toFixed(2), '', 'from-orange-100 to-orange-200')}
+            ${crearTarjetaEstadistica('Varianza', estadisticas.varianza.toFixed(2), '', 'from-pink-100 to-pink-200')}
+            ${crearTarjetaEstadistica('Mínimo', estadisticas.minimo, '', 'from-red-100 to-red-200')}
+            ${crearTarjetaEstadistica('Máximo', estadisticas.maximo, '️', 'from-yellow-100 to-yellow-200')}
+          </div>
+        `;
+
+        // Visualizar datos
+        visualizarDatos(numeros);
+
+        // Ocultar mensaje de error si estaba visible
+        errorMessage.classList.add('hidden');
+
+      } catch (error) {
+        mostrarError(error.message);
+      }
+    }
+
+    // Event listener para el botón calcular
+    calcularBtn.addEventListener('click', calcularYMostrar);
+
+    // Event listener para Enter en el textarea
+    numerosInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && e.ctrlKey) {
+        calcularYMostrar();
+      }
+    });
+  </script>
+</body>
+</html>
